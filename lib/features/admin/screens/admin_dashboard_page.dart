@@ -1,10 +1,50 @@
 import 'package:flutter/material.dart';
 
+import '../database/database_helper.dart';
 import '../widgets/admin_drawer.dart';
 import '../widgets/admin_stat_card.dart';
+import '../services/admin_session.dart';
 
-class AdminDashboardPage extends StatelessWidget {
+class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
+
+  @override
+  State<AdminDashboardPage> createState() =>
+      _AdminDashboardPageState();
+}
+
+class _AdminDashboardPageState
+    extends State<AdminDashboardPage> {
+  
+  @override
+void initState() {
+  super.initState();
+  checkLogin();
+  loadData();
+}
+
+void checkLogin() async {
+  bool login = await AdminSession.isLogin();
+
+  if (!mounted) return;
+
+  if (!login) {
+    Navigator.pushReplacementNamed(context, "/login");
+  }
+}
+
+  int totalUsers = 0;
+  int totalTentors = 0;
+
+Future<void> loadData() async {
+  final users = await DatabaseHelper.instance.getUsers();
+  final tentors = await DatabaseHelper.instance.getTentors();
+
+  setState(() {
+    totalUsers = users.length;
+    totalTentors = tentors.length;
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -74,36 +114,36 @@ class AdminDashboardPage extends StatelessWidget {
               const SizedBox(height: 12),
 
               // Penggunaan Wrap untuk Layout Grid Sederhana
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: const [
-                  AdminStatCard(
-                    title: "Total Siswa", 
-                    count: "120", 
-                    icon: Icons.people, 
-                    color: Colors.blue
-                  ),
-                  AdminStatCard(
-                    title: "Tentor Aktif", 
-                    count: "15", 
-                    icon: Icons.school, 
-                    color: Colors.orange
-                  ),
-                  AdminStatCard(
-                    title: "Kelas", 
-                    count: "8", 
-                    icon: Icons.class_, 
-                    color: Colors.purple
-                  ),
-                  AdminStatCard(
-                    title: "Pesan Baru", 
-                    count: "5", 
-                    icon: Icons.message, 
-                    color: Colors.red
-                  ),
-                ],
-              ),
+          Wrap(
+  spacing: 16,
+  runSpacing: 16,
+  children: [
+    AdminStatCard(
+      title: "Total User",
+      count: totalUsers.toString(),
+      icon: Icons.people,
+      color: Colors.blue,
+    ),
+    AdminStatCard(
+      title: "Total Tentor",
+      count: totalTentors.toString(),
+      icon: Icons.school,
+      color: Colors.orange,
+    ),
+    const AdminStatCard(
+      title: "Kelas",
+      count: "8",
+      icon: Icons.class_,
+      color: Colors.purple,
+    ),
+    const AdminStatCard(
+      title: "Pesan Baru",
+      count: "5",
+      icon: Icons.message,
+      color: Colors.red,
+    ),
+  ],
+),
             ],
           ),
         ),

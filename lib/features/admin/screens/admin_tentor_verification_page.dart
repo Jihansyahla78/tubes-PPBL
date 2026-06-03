@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../database/database_helper.dart';
 import '../widgets/admin_drawer.dart';
 
-class AdminTentorPage extends StatelessWidget {
+class AdminTentorPage extends StatefulWidget {
   const AdminTentorPage({super.key});
+
+  @override
+  State<AdminTentorPage> createState() => _AdminTentorPageState();
+}
+
+class _AdminTentorPageState extends State<AdminTentorPage> {
+  List<Map<String, dynamic>> tentors = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadTentors();
+  }
+
+  Future<void> loadTentors() async {
+    tentors = await DatabaseHelper.instance.getTentors();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,62 +36,96 @@ class AdminTentorPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Card Permohonan 1
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const CircleAvatar(child: Text("A")),
-                  title: const Text("Agus Setiawan"),
-                  subtitle: const Text("Matematika • Pengalaman 3 Tahun"),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    color: Colors.grey.shade100,
-                    child: const Text("CV: Pernah mengajar di Bimbel X selama 2 tahun. Lulusan S1 Matematika UI."),
-                  ),
-                ),
-                ButtonBar(
-                  children: [
-                    TextButton(onPressed: () {}, child: const Text("TOLAK", style: TextStyle(color: Colors.red))),
-                    ElevatedButton(onPressed: () {}, child: const Text("SETUJUI")),
-                  ],
-                )
-              ],
+  ElevatedButton.icon(
+    onPressed: () async {
+      await DatabaseHelper.instance.insertTentor({
+        'nama': 'Tentor Baru',
+        'bidang': 'Matematika',
+        'status_verifikasi': 'Pending',
+      });
+
+      loadTentors();
+    },
+    icon: const Icon(Icons.add),
+    label: const Text('Tambah Tentor'),
+  ),
+
+  const SizedBox(height: 16),
+
+  ...tentors.map((tentor) {
+    return Card(
+      child: Column(
+        children: [
+          ListTile(
+            leading: CircleAvatar(
+              child: Text(
+                tentor['nama'][0],
+              ),
+            ),
+            title: Text(tentor['nama']),
+            subtitle: Text(tentor['bidang']),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              "Status : ${tentor['status_verifikasi']}",
             ),
           ),
-          const SizedBox(height: 16),
-          // Card Permohonan 2
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const CircleAvatar(child: Text("R")),
-                  title: const Text("Rina Wati"),
-                  subtitle: const Text("Bahasa Inggris • Fresh Graduate"),
+
+          ButtonBar(
+            children: [
+
+              TextButton(
+                onPressed: () async {
+                  await DatabaseHelper.instance.updateTentor({
+                    'id': tentor['id'],
+                    'nama': tentor['nama'],
+                    'bidang': tentor['bidang'],
+                    'status_verifikasi': 'Ditolak',
+                  });
+
+                  loadTentors();
+                },
+                child: const Text(
+                  "TOLAK",
+                  style: TextStyle(color: Colors.red),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    color: Colors.grey.shade100,
-                    child: const Text("CV: TOEFL Score 600. Aktif di organisasi kampus."),
-                  ),
-                ),
-                ButtonBar(
-                  children: [
-                    TextButton(onPressed: () {}, child: const Text("TOLAK", style: TextStyle(color: Colors.red))),
-                    ElevatedButton(onPressed: () {}, child: const Text("SETUJUI")),
-                  ],
-                )
-              ],
-            ),
+              ),
+
+              ElevatedButton(
+                onPressed: () async {
+                  await DatabaseHelper.instance.updateTentor({
+                    'id': tentor['id'],
+                    'nama': tentor['nama'],
+                    'bidang': tentor['bidang'],
+                    'status_verifikasi': 'Disetujui',
+                  });
+
+                  loadTentors();
+                },
+                child: const Text("SETUJUI"),
+              ),
+
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () async {
+                  await DatabaseHelper.instance.deleteTentor(
+                    tentor['id'],
+                  );
+
+                  loadTentors();
+                },
+              ),
+
+            ],
           ),
         ],
+      ),
+    );
+  }).toList(),
+
+],
       ),
     );
   }

@@ -16,30 +16,75 @@ class AdminMessagesPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
+        children: [
           // Item Pesan 1 (Static Layout)
-          MessageCard(
-            sender: "Dewi (Mahasiswa)",
-            email: "dewi@example.com",
-            message: "Apakah ada voucher diskon untuk pendaftaran bulan ini?",
-            time: "10:30 AM",
-          ),
+         Dismissible(
+  key: UniqueKey(),
+  direction: DismissDirection.endToStart,
+  background: Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 20),
+    color: Colors.red,
+    child: const Icon(Icons.delete, color: Colors.white),
+  ),
+  onDismissed: (_) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Pesan dihapus")),
+    );
+  },
+  child: MessageCard(
+    sender: "Dewi (Mahasiswa)",
+    email: "dewi@example.com",
+    message: "Apakah ada voucher diskon untuk pendaftaran bulan ini?",
+    time: "10:30 AM",
+  ),
+), 
           SizedBox(height: 10),
           // Item Pesan 2
-          MessageCard(
-            sender: "Budi Santoso",
-            email: "budi@example.com",
-            message: "Saya mengalami kendala saat login di aplikasi siswa.",
-            time: "Yesterday",
-          ),
+         Dismissible(
+  key: UniqueKey(),
+  direction: DismissDirection.endToStart,
+  background: Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 20),
+    color: Colors.red,
+    child: const Icon(Icons.delete, color: Colors.white),
+  ),
+  onDismissed: (_) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Pesan dihapus")),
+    );
+  },
+  child: MessageCard(
+    sender: "Budi Santoso",
+    email: "budi@example.com",
+    message: "Saya mengalami kendala saat login di aplikasi siswa.",
+    time: "Yesterday",
+  ),
+),
           SizedBox(height: 10),
           // Item Pesan 3
-          MessageCard(
-            sender: "Siti Aminah",
+          Dismissible(
+  key: UniqueKey(),
+  direction: DismissDirection.endToStart,
+  background: Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 20),
+    color: Colors.red,
+    child: const Icon(Icons.delete, color: Colors.white),
+  ),
+  onDismissed: (_) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Pesan dihapus")),
+    );
+  },
+  child: MessageCard(
+    sender: "Siti Aminah",
             email: "siti@example.com",
             message: "Bagaimana cara mendaftar menjadi tentor?",
             time: "2 Days ago",
-          ),
+  ),
+),
         ],
       ),
     );
