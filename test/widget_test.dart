@@ -5,26 +5,21 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tubesngawi/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('GakuApp smoke test - verifies RoleSelectionPage is displayed', (WidgetTester tester) async {
+    // Build GakuApp and trigger a frame.
+    await tester.pumpWidget(const GakuApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Verify that the title "Pilih Akses Masuk" is shown.
+    expect(find.text('Pilih Akses Masuk'), findsOneWidget);
+    expect(find.text('GakumonHub'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify that the role buttons exist.
+    expect(find.text('Masuk Aplikasi Siswa'), findsOneWidget);
+    expect(find.text('Masuk Halaman Admin'), findsOneWidget);
   });
 }

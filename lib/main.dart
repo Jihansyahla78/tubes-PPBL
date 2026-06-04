@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/register_screen.dart';
-import 'theme.dart';
+import 'features/welcome/role_selection_page.dart';
 
 void main() {
-  runApp(GakuApp());
+  runApp(const GakuApp());
 }
 
 class GakuApp extends StatelessWidget {
+  const GakuApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gaku!',
-      theme: themeData, // dari theme.dart
-      initialRoute: '/login',
+      debugShowCheckedModeBanner: false,
+      title: 'GakumonHub',
+      theme: ThemeData(
+        primarySwatch: Colors.teal,
+        scaffoldBackgroundColor: Colors.white,
+      ),
+      initialRoute: '/',
       routes: {
-        '/login': (context) => LoginScreen(),
-        '/register': (context) => RegisterScreen(),
-        '/dashboard': (context) => DashboardScreen(),
-        // nanti bisa ditambah screen lainnya
+        '/': (context) => const RoleSelectionPage(),
       },
     );
   }

@@ -1,13 +1,91 @@
 import 'package:flutter/material.dart';
-
+import 'package:tubesngawi/features/admin/database/database_helper.dart';
 import '../../widgets/student_common_appbar.dart';
-// import '../../widgets/student_course_card.dart';
 import '../../widgets/student_footer.dart';
 import '../../widgets/student_text_field.dart';
-import '../student_home_page.dart';
 
-class StudentRegisterPage extends StatelessWidget {
+class StudentRegisterPage extends StatefulWidget {
   const StudentRegisterPage({super.key});
+
+  @override
+  State<StudentRegisterPage> createState() => _StudentRegisterPageState();
+}
+
+class _StudentRegisterPageState extends State<StudentRegisterPage> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+
+  bool isLoading = false;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _register() async {
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final confirmPassword = confirmPasswordController.text;
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+      _showSnackbar('Semua field wajib diisi!');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showSnackbar('Kata sandi dan konfirmasi tidak cocok!');
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      final existingUser = await DatabaseHelper.instance.getUserByEmail(email);
+      if (existingUser != null) {
+        _showSnackbar('Email sudah terdaftar!');
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+
+      await DatabaseHelper.instance.insertUser({
+        'nama': name,
+        'role': 'Siswa',
+        'aktif': 1,
+        'email': email,
+        'password': password,
+      });
+
+      _showSnackbar('Pendaftaran berhasil! Silakan masuk.');
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      _showSnackbar('Terjadi kesalahan: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _showSnackbar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,28 +110,31 @@ class StudentRegisterPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Masuk untuk melanjutkan pembelajaran Anda',
+                'Daftar untuk memulai perjalanan pembelajaran Anda',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Colors.grey[600]),
               ),
               const SizedBox(height: 30),
 
               const StudentInputLabel(text: 'Nama Lengkap'),
-              const StudentCustomTextField(
+              StudentCustomTextField(
+                controller: nameController,
                 hintText: 'Masukkan Nama Lengkap Anda',
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 16),
 
               const StudentInputLabel(text: 'Email'),
-              const StudentCustomTextField(
+              StudentCustomTextField(
+                controller: emailController,
                 hintText: 'Masukkan email Anda',
                 icon: Icons.email_outlined,
               ),
               const SizedBox(height: 16),
 
               const StudentInputLabel(text: 'Kata Sandi'),
-              const StudentCustomTextField(
+              StudentCustomTextField(
+                controller: passwordController,
                 hintText: 'Masukkan kata sandi Anda',
                 icon: Icons.lock_outline,
                 obscureText: true,
@@ -61,7 +142,8 @@ class StudentRegisterPage extends StatelessWidget {
               const SizedBox(height: 16),
 
               const StudentInputLabel(text: 'Konfirmasi Kata Sandi'),
-              const StudentCustomTextField(
+              StudentCustomTextField(
+                controller: confirmPasswordController,
                 hintText: 'Konfirmasi kata sandi Anda',
                 icon: Icons.lock_outline,
                 obscureText: true,
@@ -71,13 +153,7 @@ class StudentRegisterPage extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const StudentHomePage()),
-                    );
-                  },
+                  onPressed: isLoading ? null : _register,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF028A94),
                     foregroundColor: Colors.white,
@@ -88,7 +164,9 @@ class StudentRegisterPage extends StatelessWidget {
                     textStyle: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  child: const Text('Daftar'),
+                  child: isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Daftar'),
                 ),
               ),
 
